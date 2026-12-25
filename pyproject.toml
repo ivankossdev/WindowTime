@@ -1,5 +1,5 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77"]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -8,7 +8,10 @@ dynamic = ["version"]
 description = "A small desktop clock written with Tkinter."
 readme = "README.md"
 requires-python = ">=3.10"
+license = "MIT"
+license-files = ["LICENSE"]
 authors = [{ name = "ivankossdev" }]
+keywords = ["clock", "desktop", "tkinter"]
 dependencies = []
 classifiers = [
     "Intended Audience :: End Users/Desktop",
@@ -23,16 +26,25 @@ classifiers = [
 ]
 
 [project.gui-scripts]
-windowtime = "windowtime.app:main"
+windowtime = "windowtime.cli:main"
+
+[project.scripts]
+windowtime-cli = "windowtime.cli:main"
 
 [project.optional-dependencies]
 dev = [
     "pytest>=8.0",
+    "pytest-cov>=5.0",
     "ruff>=0.6",
+]
+build = [
+    "pyinstaller>=6.0",
 ]
 
 [project.urls]
 Homepage = "https://github.com/ivankossdev/WindowTime"
+Issues = "https://github.com/ivankossdev/WindowTime/issues"
+Changelog = "https://github.com/ivankossdev/WindowTime/blob/master/CHANGELOG.md"
 
 [tool.setuptools]
 package-dir = { "" = "src" }
@@ -40,13 +52,25 @@ package-dir = { "" = "src" }
 [tool.setuptools.packages.find]
 where = ["src"]
 
+[tool.setuptools.package-data]
+windowtime = ["assets/*"]
+
 [tool.setuptools.dynamic]
 version = { attr = "windowtime.__version__" }
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-ra"
-markers = ["gui: GUI smoke tests that need Tk and a display"]
+markers = ["gui: GUI tests that need Tk and a display"]
+
+[tool.coverage.run]
+branch = true
+source = ["windowtime"]
+
+[tool.coverage.report]
+show_missing = true
+skip_covered = true
+fail_under = 90
 
 [tool.ruff]
 line-length = 100

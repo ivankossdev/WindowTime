@@ -23,6 +23,23 @@ def test_format_time_without_argument_uses_current_time() -> None:
 
 
 @pytest.mark.parametrize(
+    ("moment", "expected"),
+    [
+        (dt.datetime(2024, 1, 2, 0, 0, 0), "12:00:00 AM"),
+        (dt.datetime(2024, 1, 2, 12, 0, 0), "12:00:00 PM"),
+        (dt.datetime(2024, 1, 2, 13, 4, 5), "01:04:05 PM"),
+        (dt.datetime(2024, 1, 2, 23, 59, 59), "11:59:59 PM"),
+    ],
+)
+def test_format_time_12h(moment: dt.datetime, expected: str) -> None:
+    assert format_time(moment, use_24h=False) == expected
+
+
+def test_format_time_12h_without_argument_uses_current_time() -> None:
+    assert re.fullmatch(r"\d{2}:\d{2}:\d{2} [AP]M", format_time(use_24h=False))
+
+
+@pytest.mark.parametrize(
     ("microsecond", "expected"),
     [
         (0, 1000),

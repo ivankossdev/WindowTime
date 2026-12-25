@@ -1,0 +1,46 @@
+"""Command-line entry point for WindowTime."""
+
+from __future__ import annotations
+
+import argparse
+import importlib
+import sys
+from collections.abc import Sequence
+
+from . import __version__
+
+
+def build_parser() -> argparse.ArgumentParser:
+    parser = argparse.ArgumentParser(
+        prog="windowtime",
+        description="A small desktop clock built with Tkinter.",
+    )
+    parser.add_argument(
+        "--version",
+        action="version",
+        version=f"%(prog)s {__version__}",
+    )
+    return parser
+
+
+def main(argv: Sequence[str] | None = None) -> int:
+    build_parser().parse_args(argv)
+
+    try:
+        importlib.import_module("tkinter")
+    except ImportError as exc:
+        print(
+            "windowtime: Tkinter is not available for this Python interpreter.",
+            file=sys.stderr,
+        )
+        print(
+            "Install the Tk system package, e.g. on Debian/Ubuntu: sudo apt install python3-tk",
+            file=sys.stderr,
+        )
+        print(f"Details: {exc}", file=sys.stderr)
+        return 1
+
+    from .app import run
+
+    run()
+    return 0
