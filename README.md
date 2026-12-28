@@ -194,15 +194,19 @@ bash installer/build_dmg.sh
 Скрипт [installer/build_dmg.sh](installer/build_dmg.sh) создаёт
 `dist/WindowTime-<version>-macos.dmg` с приложением и ярлыком `Applications`.
 
+Сборка macOS идёт на Intel-раннере (`macos-15-intel`), поэтому DMG содержит x86_64-приложение;
+на Apple Silicon оно запускается через Rosetta 2. Intel-раннер выбран потому, что доступность
+arm64-раннеров GitHub ограничена.
+
 Сборки не подписаны: Windows SmartScreen и macOS Gatekeeper могут предупредить при первом
 запуске.
 
 Релизный workflow публикует архивы и установщики для Linux, Windows и macOS при пуше тега
-вида `v2.2.0`. Тег должен совпадать с версией в [__init__.py](src/windowtime/__init__.py):
+вида `v2.2.1`. Тег должен совпадать с версией в [__init__.py](src/windowtime/__init__.py):
 
 ```bash
-git tag v2.2.0
-git push origin v2.2.0
+git tag v2.2.1
+git push origin v2.2.1
 ```
 
 Workflow также можно запустить вручную через `workflow_dispatch`, чтобы проверить сборки
@@ -251,11 +255,14 @@ LICENSE          — лицензия MIT
 
 ## CI и релизы
 
-- CI проверяет `ruff check`, форматирование, юнит-тесты на Ubuntu (Python 3.10–3.13),
-  Windows и macOS (Python 3.12), а также полный набор тестов с покрытием, GUI-тесты,
-  дымовой запуск standalone-сборки и сборку/установку `.deb` под Xvfb на Linux.
+- CI запускается на push в ветки и на pull request и проверяет `ruff check`, форматирование,
+  юнит-тесты на Ubuntu (Python 3.10–3.13), Windows и macOS (Python 3.12), а также полный
+  набор тестов с покрытием, GUI-тесты, дымовой запуск standalone-сборки и сборку/установку
+  `.deb` под Xvfb на Linux. На тегах CI не запускается, чтобы не дублировать релизный
+  workflow.
 - Релизный workflow по тегу `v*` собирает исполняемые файлы на трёх ОС, проверяет совпадение
-  тега и версии и создаёт GitHub Release с архивами и установщиками.
+  тега и версии и создаёт GitHub Release с архивами и установщиками. macOS-джобы используют
+  Intel-раннер `macos-15-intel`, так как arm64-раннеры GitHub периодически недоступны.
 
 История изменений — в [CHANGELOG.md](CHANGELOG.md).
 

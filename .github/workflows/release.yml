@@ -23,7 +23,9 @@ jobs:
           - os: windows-latest
             artifact: WindowTime-windows-x86_64
             archive: WindowTime-windows-x86_64.zip
-          - os: macos-latest
+          # GitHub's arm64 macOS runners (macos-latest) are capacity-constrained;
+          # the Intel macOS 15 image is still a standard public runner.
+          - os: macos-15-intel
             artifact: WindowTime-macos
             archive: WindowTime-macos.zip
     steps:
