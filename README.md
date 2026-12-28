@@ -21,7 +21,8 @@
 - никаких сторонних pip-зависимостей — только стандартная библиотека и системный Tk;
 - CLI с `--version` и `--help` и понятным сообщением, если Tk не установлен;
 - сборка в один исполняемый файл через PyInstaller и автоматический релизный пайплайн для
-  Linux, Windows и macOS.
+  Linux, Windows и macOS;
+- установщики: `setup.exe` для Windows, DMG для macOS и `.deb` для Linux.
 
 ## Требования
 
@@ -142,7 +143,9 @@ python -c "import sys; print(sys.executable)"
 Повреждённый или недоступный файл игнорируется: приложение запускается со значениями по
 умолчанию. Удаление файла сбрасывает настройки.
 
-## Сборка исполняемого файла
+## Сборка и установщики
+
+Сначала нужно собрать standalone-версию:
 
 ```bash
 python -m pip install -e ".[build]"
@@ -155,19 +158,55 @@ python -m PyInstaller --noconfirm --clean windowtime.spec
 - Windows: `dist/WindowTime.exe`;
 - macOS: `dist/WindowTime.app`.
 
-Сборки не подписаны: Windows SmartScreen и macOS Gatekeeper могут предупредить при первом
-запуске.
-
 Спецификация [windowtime.spec](windowtime.spec) включает в сборку иконки и ресурсы. На Linux
 для сборки нужен установленный Tk; на Windows и macOS достаточно официального Python с Tk.
 
-Релизный workflow публикует архивы для Linux, Windows и macOS при пуше тега вида `v2.1.0`.
-Тег должен совпадать с версией в `src/windowtime/__init__.py`:
+### Linux: .deb
 
 ```bash
-git tag v2.1.0
-git push origin v2.1.0
+python installer/build_deb.py
+sudo apt install ./dist/windowtime_*.deb
 ```
+
+Скрипт [installer/build_deb.py](installer/build_deb.py) собирает пакет через `dpkg-deb`:
+бинарник `/usr/bin/windowtime`, `.desktop`-файл, иконку и документацию. Пакет собирается под
+текущую архитектуру и зависит от `libc6`, `libx11-6` и `zlib1g`. После установки команда
+`windowtime` появляется в `PATH`, а приложение — в меню рабочего стола.
+
+### Windows: setup.exe
+
+Нужны Windows и установленный Inno Setup 6. После сборки `WindowTime.exe`:
+
+```powershell
+.\installer\build_windows.ps1
+```
+
+Скрипт читает версию из `src\windowtime\__init__.py` и создаёт
+`dist\WindowTime-<version>-setup.exe` с ярлыками, удалением и выбором языка установки.
+Установка идёт в профиль пользователя, без обязательного UAC.
+
+### macOS: DMG
+
+```bash
+bash installer/build_dmg.sh
+```
+
+Скрипт [installer/build_dmg.sh](installer/build_dmg.sh) создаёт
+`dist/WindowTime-<version>-macos.dmg` с приложением и ярлыком `Applications`.
+
+Сборки не подписаны: Windows SmartScreen и macOS Gatekeeper могут предупредить при первом
+запуске.
+
+Релизный workflow публикует архивы и установщики для Linux, Windows и macOS при пуше тега
+вида `v2.2.0`. Тег должен совпадать с версией в [__init__.py](src/windowtime/__init__.py):
+
+```bash
+git tag v2.2.0
+git push origin v2.2.0
+```
+
+Workflow также можно запустить вручную через `workflow_dispatch`, чтобы проверить сборки
+без публикации релиза.
 
 ## Разработка
 
@@ -204,6 +243,7 @@ tests/
   test_settings.py — юнит-тесты настроек
 docs/            — скриншот для README
 windowtime.spec  — спецификация PyInstaller
+installer/       — сборка установщиков (Inno Setup, DMG, .deb, .desktop, copyright)
 .github/         — CI и релизный workflow
 CHANGELOG.md     — история версий
 LICENSE          — лицензия MIT
@@ -212,10 +252,10 @@ LICENSE          — лицензия MIT
 ## CI и релизы
 
 - CI проверяет `ruff check`, форматирование, юнит-тесты на Ubuntu (Python 3.10–3.13),
-  Windows и macOS (Python 3.12), а также полный набор тестов с покрытием, GUI-тесты и
-  дымовой запуск standalone-сборки под Xvfb на Linux.
+  Windows и macOS (Python 3.12), а также полный набор тестов с покрытием, GUI-тесты,
+  дымовой запуск standalone-сборки и сборку/установку `.deb` под Xvfb на Linux.
 - Релизный workflow по тегу `v*` собирает исполняемые файлы на трёх ОС, проверяет совпадение
-  тега и версии и создаёт GitHub Release с архивами.
+  тега и версии и создаёт GitHub Release с архивами и установщиками.
 
 История изменений — в [CHANGELOG.md](CHANGELOG.md).
 

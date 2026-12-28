@@ -93,6 +93,24 @@ jobs:
             dist/WindowTime --version
           fi
 
+      - name: Install Inno Setup
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: choco install innosetup --no-progress -y
+
+      - name: Build Windows installer
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: pwsh -NoProfile -ExecutionPolicy Bypass -File installer/build_windows.ps1
+
+      - name: Build macOS DMG
+        if: runner.os == 'macOS'
+        run: bash installer/build_dmg.sh
+
+      - name: Build Debian package
+        if: runner.os == 'Linux'
+        run: .venv/bin/python installer/build_deb.py
+
       - name: Archive (Linux)
         if: runner.os == 'Linux'
         run: tar -czf "${{ matrix.archive }}" -C dist WindowTime
@@ -115,6 +133,30 @@ jobs:
         with:
           name: ${{ matrix.artifact }}
           path: ${{ matrix.archive }}
+          if-no-files-found: error
+
+      - name: Upload Windows installer
+        if: runner.os == 'Windows'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WindowTime-windows-installer
+          path: dist/WindowTime-*-setup.exe
+          if-no-files-found: error
+
+      - name: Upload macOS DMG
+        if: runner.os == 'macOS'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WindowTime-macos-dmg
+          path: dist/WindowTime-*-macos.dmg
+          if-no-files-found: error
+
+      - name: Upload Debian package
+        if: runner.os == 'Linux'
+        uses: actions/upload-artifact@v4
+        with:
+          name: WindowTime-linux-deb
+          path: dist/windowtime_*.deb
           if-no-files-found: error
 
   release:

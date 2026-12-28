@@ -61,14 +61,14 @@ jobs:
         run: python -m pytest -m "not gui"
 
   gui:
-    name: GUI, coverage and standalone build (Linux)
+    name: GUI, coverage, standalone build and Debian package (Linux)
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - name: Install Tk, venv and Xvfb
         run: |
           sudo apt-get update
-          sudo apt-get install -y python3-tk python3-venv xvfb
+          sudo apt-get install -y python3-tk python3-venv xvfb desktop-file-utils
       - name: Install package with dev and build extras
         run: |
           python3 -m venv .venv
@@ -82,3 +82,18 @@ jobs:
         run: |
           xvfb-run -a timeout 3s ./dist/WindowTime || test $? -eq 124
           ./dist/WindowTime --version
+      - name: Validate Linux desktop entry
+        run: desktop-file-validate installer/windowtime.desktop
+      - name: Build Debian package
+        run: .venv/bin/python installer/build_deb.py
+      - name: Inspect Debian package
+        run: |
+          dpkg-deb --info dist/windowtime_*.deb
+          dpkg-deb --contents dist/windowtime_*.deb
+      - name: Install and smoke-test Debian package
+        run: |
+          sudo apt-get install -y ./dist/windowtime_*.deb
+          test -f /usr/share/applications/windowtime.desktop
+          test -f /usr/share/icons/hicolor/256x256/apps/windowtime.png
+          xvfb-run -a timeout 3s windowtime || test $? -eq 124
+          windowtime --version

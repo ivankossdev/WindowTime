@@ -1,0 +1,12 @@
+[Desktop Entry]
+Type=Application
+Version=1.0
+Name=WindowTime
+Comment=Minimal desktop clock
+Comment[ru]=Минимальные часы для рабочего стола
+Exec=/usr/bin/windowtime
+Icon=windowtime
+Terminal=false
+Categories=Utility;Clock;
+Keywords=clock;time;desktop;
+StartupNotify=false
