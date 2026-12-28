@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import platform
 import re
 import shutil
 import subprocess
@@ -33,7 +34,18 @@ def dpkg_architecture() -> str:
     return subprocess.check_output(["dpkg", "--print-architecture"], text=True).strip()
 
 
-def write_control(path: Path, version: str, architecture: str, installed_size: int) -> None:
+def libc_dependency() -> str:
+    """Return the glibc requirement matching the build environment."""
+    _, version = platform.libc_ver()
+    if not version:
+        return "libc6"
+    major_minor = ".".join(version.split(".")[:2])
+    return f"libc6 (>= {major_minor})"
+
+
+def write_control(
+    path: Path, version: str, architecture: str, installed_size: int, libc: str
+) -> None:
     control = (
         f"Package: {PACKAGE}\n"
         f"Version: {version}\n"
@@ -42,7 +54,7 @@ def write_control(path: Path, version: str, architecture: str, installed_size: i
         f"Architecture: {architecture}\n"
         f"Maintainer: {MAINTAINER}\n"
         f"Installed-Size: {installed_size}\n"
-        "Depends: libc6, libx11-6, zlib1g\n"
+        f"Depends: {libc}, libx11-6, zlib1g\n"
         "Homepage: https://github.com/ivankossdev/WindowTime\n"
         "Description: minimal desktop clock built with Tkinter\n"
         " WindowTime is a small desktop clock with a large monospace display.\n"
@@ -96,7 +108,13 @@ def main() -> int:
         installed_size = (
             sum(path.stat().st_size for path in package_root.rglob("*") if path.is_file()) + 1023
         ) // 1024
-        write_control(debian / "control", version, architecture, installed_size)
+        write_control(
+            debian / "control",
+            version,
+            architecture,
+            installed_size,
+            libc_dependency(),
+        )
 
         subprocess.run(
             ["dpkg-deb", "--build", "--root-owner-group", str(package_root), str(output)],

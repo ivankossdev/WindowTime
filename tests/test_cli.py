@@ -34,6 +34,19 @@ def test_missing_tkinter_gives_actionable_error(monkeypatch, capsys) -> None:
     assert "python3-tk" in captured.err
 
 
+def test_missing_tkinter_in_frozen_build(monkeypatch, capsys) -> None:
+    monkeypatch.setitem(sys.modules, "tkinter", None)
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+
+    assert main([]) == 1
+
+    err = capsys.readouterr().err
+    assert "could not load the bundled Tk libraries" in err
+    assert "python3-tk" not in err
+    if sys.platform.startswith("linux"):
+        assert "glibc" in err
+
+
 def test_module_entry_point_can_report_version(monkeypatch, capsys) -> None:
     monkeypatch.setattr(sys, "argv", ["windowtime", "--version"])
 

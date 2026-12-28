@@ -17,7 +17,8 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          - os: ubuntu-latest
+          # Keep the binary on an older glibc base so it runs on 22.04+.
+          - os: ubuntu-22.04
             artifact: WindowTime-linux-x86_64
             archive: WindowTime-linux-x86_64.tar.gz
           - os: windows-latest
